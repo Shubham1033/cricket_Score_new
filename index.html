@@ -40,8 +40,9 @@
             color: #1d4ed8;
         }
         .scorecard-table th, .scorecard-table td {
-            padding: 0.75rem;
+            padding: 0.5rem;
             text-align: left;
+            font-size: 0.875rem;
         }
         .scorecard-table thead {
             background-color: #f3f4f6;
@@ -81,31 +82,27 @@
 </head>
 <body class="bg-gray-100 text-gray-800 min-h-screen">
 
-    <div id="app" class="container mx-auto p-4 md:p-8 max-w-7xl">
+    <div id="app" class="container mx-auto p-2 sm:p-4 md:p-8 max-w-7xl">
 
-        <header class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-900">Cricket Companion</h1>
-            <p class="text-lg text-gray-600 mt-2">Team Balancer & Live Scorecard</p>
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">Cricket Companion</h1>
+            <p class="text-base sm:text-lg text-gray-600 mt-2">Team Balancer & Live Scorecard</p>
         </header>
 
         <!-- Scorecard Section -->
-        <section id="scorecard" class="bg-white rounded-2xl shadow-lg p-6 mb-8 sticky top-4 z-10">
-            <div class="flex justify-between items-center mb-4">
-                 <h2 class="text-2xl font-bold text-gray-700"><span id="battingTeamNameText">Match Not Started</span> (<span id="overs">0.0</span> Overs)</h2>
-                 <div class="text-5xl font-extrabold tracking-tighter text-gray-900 bg-gray-100 px-6 py-2 rounded-lg">
+        <section id="scorecard" class="bg-white rounded-2xl shadow-lg p-3 sm:p-6 mb-8 sticky top-4 z-10">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2 sm:gap-0">
+                 <h2 class="text-xl sm:text-2xl font-bold text-gray-700 text-center sm:text-left"><span id="battingTeamNameText">Match Not Started</span> (<span id="overs">0.0</span> Overs)</h2>
+                 <div class="text-4xl sm:text-5xl font-extrabold tracking-tighter text-gray-900 bg-gray-100 px-4 sm:px-6 py-2 rounded-lg">
                      <span id="runs">0</span> / <span id="wickets">0</span>
                  </div>
             </div>
 
             <!-- Current Players Section -->
-            <div id="current-players" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border">
+            <div id="current-players" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 p-3 bg-gray-50 rounded-lg border">
                 <div>
-                    <label for="onStrikeBatsman" class="block text-sm font-medium text-gray-700">On Strike</label>
+                    <label for="onStrikeBatsman" class="block text-sm font-medium text-gray-700">Current Batsman</label>
                     <select id="onStrikeBatsman" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" disabled></select>
-                </div>
-                <div>
-                    <label for="nonStrikeBatsman" class="block text-sm font-medium text-gray-700">Non-Striker</label>
-                    <select id="nonStrikeBatsman" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" disabled></select>
                 </div>
                 <div>
                     <label for="currentBowler" class="block text-sm font-medium text-gray-700">Bowler</label>
@@ -113,34 +110,34 @@
                 </div>
             </div>
             
-            <div id="thisOver" class="text-center text-gray-600 font-mono tracking-wider mb-2 h-6"></div>
-            <div id="gameMessage" class="text-center text-indigo-600 font-semibold mb-6 h-6"></div>
+            <div id="thisOver" class="text-center text-gray-600 font-mono tracking-wider mb-2 h-6 text-sm"></div>
+            <div id="gameMessage" class="text-center text-indigo-600 font-semibold mb-4 h-6 text-sm"></div>
             
-            <div id="scoring-buttons" class="grid grid-cols-3 sm:grid-cols-5 gap-3 text-center">
-                <button onclick="addRuns(1)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>+1</button>
-                <button onclick="addRuns(2)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>+2</button>
-                <button onclick="addRuns(4)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>+4</button>
-                <button onclick="addRuns(6)" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>+6</button>
-                <button onclick="addRuns(0)" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>Dot</button>
-                <button onclick="addExtra('wide')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>Wide</button>
-                <button onclick="addExtra('noBall')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-4 rounded-lg transition" disabled>No Ball</button>
-                <button onclick="addWicket()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg transition" disabled>Wicket</button>
-                <button onclick="undoLastAction()" id="undoBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded-lg transition disabled:bg-gray-400">Undo</button>
-                <button onclick="resetMatch()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-4 rounded-lg transition">Reset</button>
+            <div id="scoring-buttons" class="grid grid-cols-5 gap-2 text-center">
+                <button onclick="addRuns(1)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+1</button>
+                <button onclick="addRuns(2)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+2</button>
+                <button onclick="addRuns(4)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+4</button>
+                <button onclick="addRuns(6)" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+6</button>
+                <button onclick="addRuns(0)" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Dot</button>
+                <button onclick="addExtra('wide')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Wide</button>
+                <button onclick="addExtra('noBall')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>No Ball</button>
+                <button onclick="addWicket()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Wicket</button>
+                <button onclick="undoLastAction()" id="undoBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition disabled:bg-gray-400">Undo</button>
+                <button onclick="resetMatch()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition">Reset</button>
             </div>
         </section>
 
-        <main class="grid md:grid-cols-3 gap-8">
+        <main class="grid md:grid-cols-3 gap-4 md:gap-8">
             
             <section id="player-management" class="md:col-span-1">
-                <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6">
                     <h2 class="text-2xl font-bold mb-4 border-b pb-2">Player Roster</h2>
                     <p class="text-sm text-gray-500 mb-4">Select players available for today's match. Add your own players below.</p>
                     <div id="playerList" class="mt-6 space-y-3 max-h-[600px] overflow-y-auto pr-2">
                         <!-- Player cards will be injected here -->
                     </div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-lg p-6 mt-8">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mt-8">
                     <h2 class="text-2xl font-bold mb-4 border-b pb-2">Add Custom Player</h2>
                     <div class="space-y-4">
                         <div>
@@ -163,17 +160,17 @@
 
             <!-- Team Display Section -->
             <section id="team-display" class="md:col-span-2">
-                <div class="bg-white rounded-2xl shadow-lg p-6">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b pb-2">
                         <h2 class="text-2xl font-bold">Generated Teams</h2>
-                         <div class="flex gap-2 mt-3 sm:mt-0">
-                             <button id="aiTeamNameBtn" onclick="generateAITeamNames()" class="w-full sm:w-auto bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 flex items-center justify-center gap-2">✨ AI Names</button>
-                             <button id="editTeamsBtn" onclick="openEditTeamsModal()" class="w-full sm:w-auto bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 hidden">Edit Teams</button>
-                             <button id="generateTeamsBtn" onclick="generateTeams()" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300 disabled:bg-gray-400">Generate & Reshuffle</button>
+                         <div class="flex flex-wrap justify-center sm:justify-end gap-2 mt-3 sm:mt-0 w-full sm:w-auto">
+                             <button id="aiTeamNameBtn" onclick="generateAITeamNames()" class="flex-grow sm:flex-grow-0 bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 flex items-center justify-center gap-2">✨ AI Names</button>
+                             <button id="editTeamsBtn" onclick="openEditTeamsModal()" class="flex-grow sm:flex-grow-0 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 hidden">Edit Teams</button>
+                             <button id="generateTeamsBtn" onclick="generateTeams()" class="flex-grow sm:flex-grow-0 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 disabled:bg-gray-400">Generate & Reshuffle</button>
                          </div>
                     </div>
                     <p id="teamGenMessage" class="text-center text-gray-500 mt-4">Select at least two players from the roster to generate teams.</p>
-                    <div id="teamsContainer" class="grid md:grid-cols-2 gap-6 mt-4 hidden">
+                    <div id="teamsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 hidden">
                         <div id="teamA" class="team-card bg-gray-50 p-4 rounded-lg border">
                             <div class="flex items-center justify-between mb-3">
                                 <div id="teamANameContainer" class="flex items-center gap-2">
@@ -208,7 +205,7 @@
                     </div>
                 </div>
                 
-                  <div id="detailedScorecard" class="bg-white rounded-2xl shadow-lg p-6 mt-8 hidden">
+                  <div id="detailedScorecard" class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mt-8 hidden">
                       <h2 class="text-2xl font-bold mb-4 border-b pb-2">Full Scorecard</h2>
                       <div id="scorecardTeamA" class="mb-6"></div>
                       <div id="scorecardTeamB"></div>
@@ -220,9 +217,9 @@
 
     <!-- Modals -->
     <div id="modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
-        <div id="modalContent" class="bg-white rounded-2xl shadow-2xl p-8 text-center transform scale-95 opacity-0 transition-all duration-300 max-w-md w-full">
-            <h2 id="modalMessage" class="text-4xl font-bold text-green-600 mb-4"></h2>
-            <p id="modalScore" class="text-2xl text-gray-700 mb-6"></p>
+        <div id="modalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 text-center transform scale-95 opacity-0 transition-all duration-300 max-w-md w-full">
+            <h2 id="modalMessage" class="text-3xl sm:text-4xl font-bold text-green-600 mb-4"></h2>
+            <p id="modalScore" class="text-xl sm:text-2xl text-gray-700 mb-6"></p>
 
             <div id="potmSection" class="hidden bg-amber-50 border-2 border-amber-300 rounded-lg p-4 mb-6">
                 <h3 class="font-bold text-xl text-amber-800 flex items-center justify-center gap-2"><span class="potm-star">★</span> Player of the Match <span class="potm-star">★</span></h3>
@@ -235,16 +232,16 @@
             </div>
             
             <div class="flex gap-4 justify-center">
-                 <button onclick="hideModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300">Close</button>
-                 <button id="startSecondInningsBtn" onclick="startSecondInnings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300 hidden">Start 2nd Innings</button>
-                 <button id="generateSummaryBtn" onclick="generateMatchSummary()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-8 rounded-lg transition duration-300 hidden items-center justify-center gap-2">✨ Get Summary</button>
+                 <button onclick="hideModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300">Close</button>
+                 <button id="startSecondInningsBtn" onclick="startSecondInnings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300 hidden">Start 2nd Innings</button>
+                 <button id="generateSummaryBtn" onclick="generateMatchSummary()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300 hidden items-center justify-center gap-2">✨ Get Summary</button>
             </div>
         </div>
     </div>
     
     <div id="statsModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
-        <div id="statsModalContent" class="bg-white rounded-2xl shadow-2xl p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-lg w-full">
-            <h2 id="statsPlayerName" class="text-3xl font-bold text-gray-900 mb-6 text-center"></h2>
+        <div id="statsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-lg w-full">
+            <h2 id="statsPlayerName" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 text-center"></h2>
             
             <div class="space-y-4">
                 <div>
@@ -273,9 +270,9 @@
     </div>
     
     <div id="editTeamsModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
-        <div id="editTeamsModalContent" class="bg-white rounded-2xl shadow-2xl p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-4xl w-full">
+        <div id="editTeamsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-4xl w-full">
              <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Edit Teams</h2>
-             <div class="grid grid-cols-2 gap-6">
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
                      <h3 id="editTeamAName" class="text-xl font-semibold mb-3 text-center"></h3>
                      <div id="editTeamAList" class="space-y-2 bg-gray-50 p-4 rounded-lg border min-h-[200px]"></div>
@@ -322,7 +319,7 @@
             { name: "sir", batting: 7, bowling: 7 },
             { name: "dev", batting: 5, bowling: 8 },
             { name: "kanishk", batting: 7, bowling: 7 },
-            { name: "sunil", batting: 5, bowling: 0 },
+            { name: "sunil", batting: 7, bowling: 4 },
         ];
 
         // --- GEMINI API CONFIG ---
@@ -336,7 +333,6 @@
         const wicketsSpan = document.getElementById('wickets');
         const oversSpan = document.getElementById('overs');
         const onStrikeBatsmanSelect = document.getElementById('onStrikeBatsman');
-        const nonStrikeBatsmanSelect = document.getElementById('nonStrikeBatsman');
         const currentBowlerSelect = document.getElementById('currentBowler');
         const generateTeamsBtn = document.getElementById('generateTeamsBtn');
         const editTeamsBtn = document.getElementById('editTeamsBtn');
@@ -388,7 +384,6 @@
             updateGenerateButtonState();
             
             onStrikeBatsmanSelect.addEventListener('change', handleBatsmanSelection);
-            nonStrikeBatsmanSelect.addEventListener('change', handleBatsmanSelection);
             currentBowlerSelect.addEventListener('change', handleBowlerSelection);
         });
 
@@ -560,7 +555,6 @@
         const initializeMatch = () => {
             toggleScoringButtons(false); 
             onStrikeBatsmanSelect.disabled = false;
-            nonStrikeBatsmanSelect.disabled = false;
             currentBowlerSelect.disabled = false;
             
             battingTeamNameText.innerText = `${battingFirstTeam} Batting`;
@@ -590,21 +584,11 @@
             const { currentBattingTeamPlayers, currentBowlingTeamPlayers } = getCurrentTeams();
             const availableBatsmen = currentBattingTeamPlayers.filter(p => !p.isOut);
 
-            const strikerId = onStrikeBatsmanSelect.value;
-            const nonStrikerId = nonStrikeBatsmanSelect.value;
-
-            onStrikeBatsmanSelect.innerHTML = availableBatsmen.map(p => 
-                `<option value="${p.id}" ${p.id == nonStrikerId ? 'disabled' : ''}>${p.name}</option>`
+            onStrikeBatsmanSelect.innerHTML = `<option value="">Select Batsman</option>` + availableBatsmen.map(p => 
+                `<option value="${p.id}">${p.name}</option>`
             ).join('');
             
-            nonStrikeBatsmanSelect.innerHTML = availableBatsmen.map(p => 
-                `<option value="${p.id}" ${p.id == strikerId ? 'disabled' : ''}>${p.name}</option>`
-            ).join('');
-            
-            currentBowlerSelect.innerHTML = currentBowlingTeamPlayers.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-            
-            if (strikerId) onStrikeBatsmanSelect.value = strikerId;
-            if (nonStrikerId) nonStrikeBatsmanSelect.value = nonStrikerId;
+            currentBowlerSelect.innerHTML = `<option value="">Select Bowler</option>` + currentBowlingTeamPlayers.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
         };
         
         const populateCaptainSelectors = () => {
@@ -702,10 +686,6 @@
             bowler.runsConceded += run;
             addBall(true);
 
-            if (run % 2 !== 0) { // odd runs
-                swapStrike();
-            }
-
             updateAndRender();
 
             if (currentInnings === 2 && score.runs >= targetScore) {
@@ -735,7 +715,7 @@
         const addWicket = () => {
             if (isMatchOver) return;
             const { currentBattingTeamPlayers, currentBowlingTeamPlayers, currentBattingTeamName, currentBowlingTeamName } = getCurrentTeams();
-            if (score.wickets >= currentBattingTeamPlayers.length - 1) return;
+            if (score.wickets >= currentBattingTeamPlayers.length) return;
             
             saveState();
             
@@ -752,11 +732,10 @@
             addBall(true);
             
             updateAndRender();
-            populatePlayerSelectors(); 
-            onStrikeBatsmanSelect.value = ''; 
+            populatePlayerSelectors();
             toggleScoringButtons(false);
 
-            const isAllOut = score.wickets >= currentBattingTeamPlayers.length -1;
+            const isAllOut = score.wickets >= currentBattingTeamPlayers.length;
             if (isAllOut) {
                 isMatchOver = true;
                 if (currentInnings === 1) {
@@ -781,7 +760,6 @@
                 score.balls += 1;
 
                 if (score.balls % 6 === 0 && score.balls > 0) {
-                    swapStrike();
                     score.thisOver = [];
                     gameMessage.innerText = 'Over complete! Select a new bowler.';
                     currentBowlerSelect.classList.add('border-red-500', 'ring-2', 'ring-red-300');
@@ -832,7 +810,6 @@
             
             toggleScoringButtons(false);
             onStrikeBatsmanSelect.disabled = true;
-            nonStrikeBatsmanSelect.disabled = true;
             currentBowlerSelect.disabled = true;
 
             updateScoreDisplay();
@@ -1119,7 +1096,6 @@
         };
 
         const handleBatsmanSelection = () => {
-            populatePlayerSelectors(); 
             checkIfReadyToPlay();
         };
 
@@ -1131,20 +1107,12 @@
 
         const checkIfReadyToPlay = () => {
             const striker = onStrikeBatsmanSelect.value;
-            const nonStriker = nonStrikeBatsmanSelect.value;
             const bowler = currentBowlerSelect.value;
-            if (striker && nonStriker && bowler && striker !== nonStriker) {
+            if (striker && bowler) {
                 toggleScoringButtons(true);
             } else {
                 toggleScoringButtons(false);
             }
-        };
-
-        const swapStrike = () => {
-            const onStrikeId = onStrikeBatsmanSelect.value;
-            const nonStrikeId = nonStrikeBatsmanSelect.value;
-            onStrikeBatsmanSelect.value = nonStrikeId;
-            nonStrikeBatsmanSelect.value = onStrikeId;
         };
 
         const renderThisOver = () => {

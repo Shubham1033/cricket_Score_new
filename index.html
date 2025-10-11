@@ -3,65 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cricket Companion</title>
+    <title>Cricket Team Balancer & Scorecard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(170deg, #f3e8ff 0%, #dbeafe 100%);
-        }
-        /* Frosted glass effect for the sticky scorecard */
-        .glassmorphism {
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
         }
         .rating-badge {
             font-size: 0.75rem;
-            padding: 0.2rem 0.6rem;
+            padding: 0.125rem 0.5rem;
             border-radius: 9999px;
             font-weight: 600;
-            border: 1px solid transparent;
         }
         .bat-rating {
-            background-color: #e0e7ff;
-            color: #3730a3;
-            border-color: #c7d2fe;
+            background-color: #dbeafe;
+            color: #1e40af;
         }
         .bowl-rating {
-            background-color: #ffe4e6;
-            color: #9f1239;
-            border-color: #fecdd3;
+            background-color: #fee2e2;
+            color: #991b1b;
         }
         .player-card, .team-card {
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out, opacity 0.2s ease-in-out;
         }
         .player-card:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
         select:disabled, button:disabled {
             cursor: not-allowed;
-            opacity: 0.6;
+            opacity: 0.7;
         }
         .captain {
             font-weight: 700;
             color: #1d4ed8;
         }
+        .scorecard-table th, .scorecard-table td {
+            padding: 0.5rem;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+        .scorecard-table thead {
+            background-color: #f3f4f6;
+        }
+        .scorecard-table tbody tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
         #modal.flex, #statsModal.flex, #editTeamsModal.flex {
             display: flex;
         }
         #modal.flex #modalContent, #statsModal.flex #statsModalContent, #editTeamsModal.flex #editTeamsModalContent {
-            animation: modal-pop 0.3s ease-out forwards;
-        }
-        @keyframes modal-pop {
-            0% { transform: scale(0.9); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            transform: scale(1);
+            opacity: 1;
         }
         .spinner {
-            border: 2px solid rgba(255,255,255,.2);
+            border: 2px solid rgba(0,0,0,.1);
             width: 16px;
             height: 16px;
             border-radius: 50%;
@@ -81,107 +78,82 @@
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
             gap: 1rem;
         }
-        .action-btn {
-            color: white;
-            font-weight: bold;
-            padding-top: 0.75rem;
-            padding-bottom: 0.75rem;
-            border-radius: 0.75rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
-            border-bottom: 3px solid rgba(0,0,0,0.2);
-        }
-        .action-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
-        }
-         .action-btn:active:not(:disabled) {
-            transform: translateY(1px);
-        }
     </style>
 </head>
-<body class="min-h-screen">
+<body class="bg-gray-100 text-gray-800 min-h-screen">
 
     <div id="app" class="container mx-auto p-2 sm:p-4 md:p-8 max-w-7xl">
 
         <header class="text-center mb-8 md:mb-12">
-            <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-800 tracking-tight">Cricket Companion</h1>
-            <p class="text-lg text-gray-600 mt-2">Team Balancer & Live Scorecard</p>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900">Cricket Companion</h1>
+            <p class="text-base sm:text-lg text-gray-600 mt-2">Team Balancer & Live Scorecard</p>
         </header>
 
         <!-- Scorecard Section -->
-        <section id="scorecard" class="glassmorphism rounded-2xl shadow-lg p-3 sm:p-6 mb-8 sticky top-4 z-10">
+        <section id="scorecard" class="bg-white rounded-2xl shadow-lg p-3 sm:p-6 mb-8 sticky top-4 z-10">
             <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2 sm:gap-0">
-                 <h2 class="text-xl sm:text-2xl font-bold text-gray-800 text-center sm:text-left"><span id="battingTeamNameText">Match Not Started</span> (<span id="overs">0.0</span> Overs)</h2>
-                 <div class="text-4xl sm:text-5xl font-extrabold tracking-tighter text-gray-900 bg-white/70 px-4 sm:px-6 py-2 rounded-xl shadow-inner">
+                 <h2 class="text-xl sm:text-2xl font-bold text-gray-700 text-center sm:text-left"><span id="battingTeamNameText">Match Not Started</span> (<span id="overs">0.0</span> Overs)</h2>
+                 <div class="text-4xl sm:text-5xl font-extrabold tracking-tighter text-gray-900 bg-gray-100 px-4 sm:px-6 py-2 rounded-lg">
                      <span id="runs">0</span> / <span id="wickets">0</span>
                  </div>
             </div>
 
             <!-- Current Players Section -->
-            <div id="current-players" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-3 bg-white/50 rounded-lg border">
+            <div id="current-players" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 p-3 bg-gray-50 rounded-lg border">
                 <div>
                     <label for="onStrikeBatsman" class="block text-sm font-medium text-gray-700">Current Batsman</label>
-                    <select id="onStrikeBatsman" class="mt-1 block w-full p-2 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" disabled></select>
+                    <select id="onStrikeBatsman" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" disabled></select>
                 </div>
                 <div>
                     <label for="currentBowler" class="block text-sm font-medium text-gray-700">Bowler</label>
-                    <select id="currentBowler" class="mt-1 block w-full p-2 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" disabled></select>
+                    <select id="currentBowler" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 transition" disabled></select>
                 </div>
             </div>
             
             <div id="thisOver" class="text-center text-gray-600 font-mono tracking-wider mb-2 h-6 text-sm"></div>
             <div id="gameMessage" class="text-center text-indigo-600 font-semibold mb-4 h-6 text-sm"></div>
             
-            <div id="scoring-buttons">
-                <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
-                    <button onclick="addRuns(1)" class="action-btn bg-sky-500 hover:bg-sky-600 border-sky-700" disabled>+1</button>
-                    <button onclick="addRuns(2)" class="action-btn bg-sky-500 hover:bg-sky-600 border-sky-700" disabled>+2</button>
-                    <button onclick="addRuns(4)" class="action-btn bg-emerald-500 hover:bg-emerald-600 border-emerald-700" disabled>+4</button>
-                    <button onclick="addRuns(6)" class="action-btn bg-purple-500 hover:bg-purple-600 border-purple-700" disabled>+6</button>
-                    <button onclick="addRuns(0)" class="action-btn bg-slate-500 hover:bg-slate-600 border-slate-700" disabled>Dot</button>
-                    <button onclick="addExtra('wide')" class="action-btn bg-amber-500 hover:bg-amber-600 border-amber-700" disabled>Wide</button>
-                    <button onclick="addExtra('noBall')" class="action-btn bg-amber-500 hover:bg-amber-600 border-amber-700" disabled>No Ball</button>
-                    <button onclick="addWicket()" class="action-btn bg-red-600 hover:bg-red-700 border-red-800" disabled>Wicket</button>
-                </div>
-                 <div class="grid grid-cols-3 gap-2 sm:gap-3 text-center mt-2">
-                    <button onclick="undoLastAction()" id="undoBtn" class="action-btn bg-orange-500 hover:bg-orange-600 border-orange-700 disabled:bg-gray-400 disabled:border-gray-500">Undo</button>
-                    <button id="newMatchBtn" onclick="startNewMatch()" class="action-btn bg-blue-700 hover:bg-blue-800 border-blue-900 hidden">New Match</button>
-                    <button onclick="resetAll()" class="action-btn bg-gray-700 hover:bg-gray-800 border-gray-900">Reset All</button>
-                </div>
+            <div id="scoring-buttons" class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-center">
+                <button onclick="addRuns(1)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+1</button>
+                <button onclick="addRuns(2)" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+2</button>
+                <button onclick="addRuns(4)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+4</button>
+                <button onclick="addRuns(6)" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>+6</button>
+                <button onclick="addRuns(0)" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Dot</button>
+                <button onclick="addExtra('wide')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Wide</button>
+                <button onclick="addExtra('noBall')" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>No Ball</button>
+                <button onclick="addWicket()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition" disabled>Wicket</button>
+                <button onclick="undoLastAction()" id="undoBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition disabled:bg-gray-400">Undo</button>
+                <button id="newMatchBtn" onclick="startNewMatch()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition hidden">New Match</button>
+                <button onclick="resetAll()" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-3 px-2 text-sm sm:text-base rounded-lg transition">Reset All</button>
             </div>
         </section>
 
-        <main class="grid md:grid-cols-3 gap-8">
+        <main class="grid md:grid-cols-3 gap-4 md:gap-8">
             
-            <section id="player-management" class="md:col-span-1 space-y-8">
-                <div class="bg-white/70 rounded-2xl shadow-lg p-4 md:p-6">
+            <section id="player-management" class="md:col-span-1">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6">
                     <h2 class="text-2xl font-bold mb-4 border-b pb-2">Player Roster</h2>
-                    <p class="text-sm text-gray-600 mb-4">Select players available for today's match. Add your own players below.</p>
+                    <p class="text-sm text-gray-500 mb-4">Select players available for today's match. Add your own players below.</p>
                     <div id="playerList" class="mt-6 space-y-3 max-h-[600px] overflow-y-auto pr-2">
                         <!-- Player cards will be injected here -->
                     </div>
                 </div>
-                <div class="bg-white/70 rounded-2xl shadow-lg p-4 md:p-6">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mt-8">
                     <h2 class="text-2xl font-bold mb-4 border-b pb-2">Add Custom Player</h2>
                     <div class="space-y-4">
                         <div>
                             <label for="playerName" class="block text-sm font-medium text-gray-700">Player Name</label>
-                            <input type="text" id="playerName" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Your Friend">
-                        </div>
-                        <div>
-                            <label for="playerPhotoUrl" class="block text-sm font-medium text-gray-700">Photo URL</label>
-                            <input type="url" id="playerPhotoUrl" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="https://example.com/photo.jpg">
+                            <input type="text" id="playerName" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="e.g., Your Friend">
                         </div>
                         <div>
                             <label for="battingRating" class="block text-sm font-medium text-gray-700">Batting Rating (1-10)</label>
-                            <input type="number" id="battingRating" min="1" max="10" step="0.1" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="8">
+                            <input type="number" id="battingRating" min="1" max="10" step="0.1" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="8">
                         </div>
                         <div>
                             <label for="bowlingRating" class="block text-sm font-medium text-gray-700">Bowling Rating (1-10)</label>
-                            <input type="number" id="bowlingRating" min="1" max="10" step="0.1" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="3">
+                            <input type="number" id="bowlingRating" min="1" max="10" step="0.1" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" placeholder="3">
                         </div>
-                        <button onclick="addPlayer()" class="w-full action-btn bg-indigo-600 hover:bg-indigo-700 border-indigo-800">Add Player</button>
+                        <button onclick="addPlayer()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300">Add Player</button>
                         <p id="addPlayerError" class="text-red-500 text-sm mt-2 h-4 text-center"></p>
                     </div>
                 </div>
@@ -189,18 +161,18 @@
 
             <!-- Team Display Section -->
             <section id="team-display" class="md:col-span-2">
-                <div class="bg-white/70 rounded-2xl shadow-lg p-4 md:p-6">
+                <div class="bg-white rounded-2xl shadow-lg p-4 md:p-6">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 border-b pb-2">
                         <h2 class="text-2xl font-bold">Generated Teams <span id="seriesScore" class="text-lg font-normal text-gray-600 ml-2"></span></h2>
                          <div class="flex flex-wrap justify-center sm:justify-end gap-2 mt-3 sm:mt-0 w-full sm:w-auto">
-                             <button id="aiTeamNameBtn" onclick="generateAITeamNames()" class="flex-grow sm:flex-grow-0 action-btn bg-teal-500 hover:bg-teal-600 border-teal-700 text-sm px-4 flex items-center justify-center gap-2">✨ AI Names</button>
-                             <button id="editTeamsBtn" onclick="openEditTeamsModal()" class="flex-grow sm:flex-grow-0 action-btn bg-yellow-500 hover:bg-yellow-600 border-yellow-700 text-sm px-4 hidden">Edit Teams</button>
-                             <button id="generateTeamsBtn" onclick="generateTeams()" class="flex-grow sm:flex-grow-0 action-btn bg-green-600 hover:bg-green-700 border-green-800 text-sm px-4 disabled:bg-gray-400 disabled:border-gray-500">Generate & Reshuffle</button>
+                             <button id="aiTeamNameBtn" onclick="generateAITeamNames()" class="flex-grow sm:flex-grow-0 bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 flex items-center justify-center gap-2">✨ AI Names</button>
+                             <button id="editTeamsBtn" onclick="openEditTeamsModal()" class="flex-grow sm:flex-grow-0 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 hidden">Edit Teams</button>
+                             <button id="generateTeamsBtn" onclick="generateTeams()" class="flex-grow sm:flex-grow-0 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 text-sm rounded-lg transition duration-300 disabled:bg-gray-400">Generate & Reshuffle</button>
                          </div>
                     </div>
                     <p id="teamGenMessage" class="text-center text-gray-500 mt-4">Select at least two players from the roster to generate teams.</p>
                     <div id="teamsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 hidden">
-                        <div id="teamA" class="team-card bg-white/50 p-4 rounded-xl border">
+                        <div id="teamA" class="team-card bg-gray-50 p-4 rounded-lg border">
                             <div class="flex items-center justify-between mb-3">
                                 <div id="teamANameContainer" class="flex items-center gap-2">
                                     <h3 id="teamAName" class="text-xl font-semibold text-blue-800">Team A</h3>
@@ -209,12 +181,12 @@
                                 <select id="captainA" onchange="selectCaptain('A', this.value)" class="p-1 border border-gray-300 rounded-md text-sm"></select>
                             </div>
                             <div id="teamAList" class="space-y-2"></div>
-                             <div class="text-sm font-semibold text-center mt-3 grid grid-cols-2 gap-2 bg-slate-100 p-2 rounded-lg">
+                             <div class="text-sm font-semibold text-center mt-3 grid grid-cols-2 gap-2">
                                 <p>Batting: <span id="teamABattingRating">0</span></p>
                                 <p>Bowling: <span id="teamABowlingRating">0</span></p>
                             </div>
                         </div>
-                        <div id="teamB" class="team-card bg-white/50 p-4 rounded-xl border">
+                        <div id="teamB" class="team-card bg-gray-50 p-4 rounded-lg border">
                              <div class="flex items-center justify-between mb-3">
                                 <div id="teamBNameContainer" class="flex items-center gap-2">
                                     <h3 id="teamBName" class="text-xl font-semibold text-red-800">Team B</h3>
@@ -223,7 +195,7 @@
                                 <select id="captainB" onchange="selectCaptain('B', this.value)" class="p-1 border border-gray-300 rounded-md text-sm"></select>
                             </div>
                             <div id="teamBList" class="space-y-2"></div>
-                            <div class="text-sm font-semibold text-center mt-3 grid grid-cols-2 gap-2 bg-slate-100 p-2 rounded-lg">
+                            <div class="text-sm font-semibold text-center mt-3 grid grid-cols-2 gap-2">
                                 <p>Batting: <span id="teamBBattingRating">0</span></p>
                                 <p>Bowling: <span id="teamBBowlingRating">0</span></p>
                             </div>
@@ -231,16 +203,16 @@
                     </div>
                 </div>
 
-                <div id="tossSection" class="bg-white/70 rounded-2xl shadow-lg p-6 mt-8 hidden text-center">
+                <div id="tossSection" class="bg-white rounded-2xl shadow-lg p-6 mt-8 hidden text-center">
                     <h2 class="text-2xl font-bold mb-4">Coin Toss</h2>
                     <p id="tossResult" class="text-lg text-gray-700 mb-4"></p>
                     <div id="tossChoice" class="flex justify-center gap-4">
-                        <button onclick="setInningsOrder('bat')" class="action-btn bg-green-600 hover:bg-green-700 border-green-800 px-8">Bat</button>
-                        <button onclick="setInningsOrder('bowl')" class="action-btn bg-blue-600 hover:bg-blue-700 border-blue-800 px-8">Bowl</button>
+                        <button onclick="setInningsOrder('bat')" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition">Bat</button>
+                        <button onclick="setInningsOrder('bowl')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition">Bowl</button>
                     </div>
                 </div>
                 
-                  <div id="detailedScorecard" class="bg-white/70 rounded-2xl shadow-lg p-4 md:p-6 mt-8 hidden">
+                  <div id="detailedScorecard" class="bg-white rounded-2xl shadow-lg p-4 md:p-6 mt-8 hidden">
                       <h2 class="text-2xl font-bold mb-4 border-b pb-2">Full Scorecard</h2>
                       <div id="scorecardTeamA" class="mb-6"></div>
                       <div id="scorecardTeamB"></div>
@@ -251,8 +223,8 @@
     </div>
 
     <!-- Modals -->
-    <div id="modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div id="modalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 text-center max-w-md w-full">
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
+        <div id="modalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 text-center transform scale-95 opacity-0 transition-all duration-300 max-w-md w-full">
             <h2 id="modalMessage" class="text-3xl sm:text-4xl font-bold text-green-600 mb-4"></h2>
             <p id="modalScore" class="text-xl sm:text-2xl text-gray-700 mb-6"></p>
 
@@ -267,18 +239,16 @@
             </div>
             
             <div class="flex gap-4 justify-center">
-                 <button onclick="hideModal()" class="action-btn bg-gray-600 hover:bg-gray-700 border-gray-800 px-6 text-sm sm:px-8">Close</button>
-                 <button id="startSecondInningsBtn" onclick="startSecondInnings()" class="action-btn bg-indigo-600 hover:bg-indigo-700 border-indigo-800 px-6 text-sm sm:px-8 hidden">Start 2nd Innings</button>
-                 <button id="generateSummaryBtn" onclick="generateMatchSummary()" class="action-btn bg-teal-500 hover:bg-teal-600 border-teal-700 px-6 text-sm sm:px-8 hidden items-center justify-center gap-2">✨ Get Summary</button>
+                 <button onclick="hideModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300">Close</button>
+                 <button id="startSecondInningsBtn" onclick="startSecondInnings()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300 hidden">Start 2nd Innings</button>
+                 <button id="generateSummaryBtn" onclick="generateMatchSummary()" class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-3 px-6 text-sm sm:px-8 rounded-lg transition duration-300 hidden items-center justify-center gap-2">✨ Get Summary</button>
             </div>
         </div>
     </div>
     
-    <div id="statsModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div id="statsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-lg w-full">
-            <div id="statsPlayerHeader" class="text-center mb-6">
-                 <!-- Player image will be injected here -->
-            </div>
+    <div id="statsModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
+        <div id="statsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-lg w-full">
+            <h2 id="statsPlayerName" class="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 text-center"></h2>
             
             <div class="space-y-4">
                 <div>
@@ -301,13 +271,13 @@
             </div>
 
             <div class="text-center mt-8">
-                <button onclick="hideStatsModal()" class="action-btn bg-gray-600 hover:bg-gray-700 border-gray-800 px-8">Close</button>
+                <button onclick="hideStatsModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300">Close</button>
             </div>
         </div>
     </div>
     
-    <div id="editTeamsModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4 backdrop-blur-sm">
-        <div id="editTeamsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 max-w-4xl w-full">
+    <div id="editTeamsModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden items-center justify-center p-4">
+        <div id="editTeamsModalContent" class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 transform scale-95 opacity-0 transition-all duration-300 max-w-4xl w-full">
              <h2 class="text-3xl font-bold text-gray-900 mb-6 text-center">Edit Teams</h2>
              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
@@ -320,8 +290,8 @@
                  </div>
              </div>
              <div class="flex gap-4 justify-center mt-8">
-                 <button onclick="hideEditTeamsModal()" class="action-btn bg-gray-600 hover:bg-gray-700 border-gray-800 px-8">Cancel</button>
-                 <button onclick="saveTeamChanges()" class="action-btn bg-green-600 hover:bg-green-700 border-green-800 px-8">Save Changes</button>
+                 <button onclick="hideEditTeamsModal()" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300">Cancel</button>
+                 <button onclick="saveTeamChanges()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition duration-300">Save Changes</button>
              </div>
         </div>
     </div>
@@ -350,16 +320,16 @@
         let teamBWins = 0;
 
         const presetPlayers = [
-            { name: "shubham", batting: 6, bowling: 8, photoUrl: "" },
-            { name: "abhishek", batting: 9, bowling: 6, photoUrl: "" },
-            { name: "rishu", batting: 9, bowling: 8, photoUrl: "" },
-            { name: "shikhar", batting: 7, bowling: 7, photoUrl: "" },
-            { name: "naveen", batting: 9, bowling: 5, photoUrl: "" },
-            { name: "shivansh", batting: 7, bowling: 9, photoUrl: "" },
-            { name: "sir", batting: 7, bowling: 7, photoUrl: "" },
-            { name: "dev", batting: 5, bowling: 8, photoUrl: "" },
-            { name: "kanishk", batting: 7, bowling: 7, photoUrl: "" },
-            { name: "sunil", batting: 7, bowling: 4, photoUrl: "" },
+            { name: "shubham", batting: 6, bowling: 8 },
+            { name: "abhishek", batting: 9, bowling: 6 },
+            { name: "rishu", batting: 9, bowling: 8 },
+            { name: "shikhar", batting: 7, bowling: 7 },
+            { name: "naveen", batting: 9, bowling: 5 },
+            { name: "shivansh", batting: 7, bowling: 9 },
+            { name: "sir", batting: 7, bowling: 7 },
+            { name: "dev", batting: 5, bowling: 8 },
+            { name: "kanishk", batting: 7, bowling: 7 },
+            { name: "sunil", batting: 7, bowling: 4 },
         ];
 
         // --- GEMINI API CONFIG ---
@@ -367,7 +337,6 @@
 
         // --- DOM ELEMENTS ---
         const playerNameInput = document.getElementById('playerName');
-        const playerPhotoUrlInput = document.getElementById('playerPhotoUrl');
         const battingRatingInput = document.getElementById('battingRating');
         const bowlingRatingInput = document.getElementById('bowlingRating');
         const runsSpan = document.getElementById('runs');
@@ -397,7 +366,6 @@
         const potmSection = document.getElementById('potmSection');
         const potmPlayer = document.getElementById('potmPlayer');
         const statsModal = document.getElementById('statsModal');
-        const statsPlayerHeader = document.getElementById('statsPlayerHeader');
         const editTeamsModal = document.getElementById('editTeamsModal');
         const thisOverDiv = document.getElementById('thisOver');
         const gameMessage = document.getElementById('gameMessage');
@@ -445,7 +413,6 @@
             errorEl.innerText = '';
 
             const name = playerNameInput.value.trim();
-            let photoUrl = playerPhotoUrlInput.value.trim();
             const batting = parseFloat(battingRatingInput.value);
             const bowling = parseFloat(bowlingRatingInput.value);
 
@@ -455,7 +422,7 @@
             }
 
             const newPlayer = { 
-                id: Date.now(), name, photoUrl, batting, bowling, 
+                id: Date.now(), name, batting, bowling, 
                 totalRating: batting + bowling,
                 isSelected: true,
                 matchesPlayed: 0, totalRuns: 0, totalWickets: 0, timesOut: 0, totalRunsConceded: 0,
@@ -467,7 +434,6 @@
             updateGenerateButtonState();
 
             playerNameInput.value = '';
-            playerPhotoUrlInput.value = '';
             battingRatingInput.value = '';
             bowlingRatingInput.value = '';
             playerNameInput.focus();
@@ -491,30 +457,17 @@
                 clearTeams();
             }
         };
-        
-        const getPlayerInitials = (name) => {
-            if (!name) return 'PL';
-            const names = name.split(' ');
-            if (names.length > 1) {
-                return (names[0][0] + names[names.length - 1][0]).toUpperCase();
-            }
-            return name.substring(0, 2).toUpperCase();
-        };
 
         const renderPlayerList = () => {
             playerListDiv.innerHTML = players.length === 0 
                 ? '<p class="text-center text-gray-500">No players added yet.</p>'
                 : players.map(player => {
-                    const isSelectedClass = player.isSelected ? '' : 'opacity-50';
-                    const placeholderUrl = `https://placehold.co/40x40/E0E7FF/3730a3?text=${getPlayerInitials(player.name)}`;
-                    const photoUrl = player.photoUrl || placeholderUrl;
-
+                    const isSelectedClass = player.isSelected ? '' : 'opacity-40';
                     return `
-                    <div class="player-card bg-white p-3 rounded-lg border ${isSelectedClass}">
+                    <div class="player-card bg-gray-50 p-3 rounded-lg border ${isSelectedClass}">
                         <div class="flex items-center justify-between">
                              <div class="flex items-center gap-3">
                                  <input type="checkbox" ${player.isSelected ? 'checked' : ''} onchange="togglePlayerSelection(${player.id})" class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                                 <img src="${photoUrl}" onerror="this.src='${placeholderUrl}'" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow">
                                  <div>
                                      <p class="font-semibold">${player.name}</p>
                                      <div class="flex gap-2 mt-1">
@@ -701,13 +654,9 @@
                 totalBatting += player.batting;
                 totalBowling += player.bowling;
                 const captainTag = player.isCaptain ? ' (C)' : '';
-                const placeholderUrl = `https://placehold.co/32x32/E0E7FF/3730a3?text=${getPlayerInitials(player.name)}`;
-                const photoUrl = player.photoUrl || placeholderUrl;
-
                 return `
-                    <div class="bg-white p-2 rounded-md shadow-sm flex items-center gap-3">
-                        <img src="${photoUrl}" onerror="this.src='${placeholderUrl}'" class="w-8 h-8 rounded-full object-cover border-2 border-slate-200">
-                        <div class="flex-grow flex justify-between items-center ${player.isCaptain ? 'captain' : ''}">
+                    <div class="bg-white p-2 rounded-md shadow-sm">
+                        <div class="flex justify-between items-center ${player.isCaptain ? 'captain' : ''}">
                             <span>${player.name}${captainTag}</span>
                             <div class="flex gap-2">
                                 <span class="rating-badge bat-rating">B:${player.batting.toFixed(1)}</span>
@@ -1061,15 +1010,8 @@
         const showStatsModal = (playerId) => {
             const player = players.find(p => p.id === playerId);
             if (!player) return;
-            
-            const placeholderUrl = `https://placehold.co/80x80/E0E7FF/3730a3?text=${getPlayerInitials(player.name)}`;
-            const photoUrl = player.photoUrl || placeholderUrl;
 
-            statsPlayerHeader.innerHTML = `
-                <img src="${photoUrl}" onerror="this.src='${placeholderUrl}'" class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg mx-auto -mt-16">
-                <h2 id="statsPlayerName" class="text-2xl sm:text-3xl font-bold text-gray-900 mt-4">${player.name}</h2>
-            `;
-
+            document.getElementById('statsPlayerName').innerText = player.name;
             document.getElementById('statsMatches').innerText = player.matchesPlayed;
             document.getElementById('statsTotalRuns').innerText = player.totalRuns;
             document.getElementById('statsHighestScore').innerText = player.highestScore;
@@ -1083,6 +1025,7 @@
             
             const bowlAvg = player.totalWickets > 0 ? ((player.totalRunsConceded || 0) / player.totalWickets).toFixed(2) : 'N/A';
             document.getElementById('statsBowlingAvg').innerText = bowlAvg;
+
 
             statsModal.classList.remove('hidden');
             statsModal.classList.add('flex');
@@ -1185,31 +1128,19 @@
             const listA = document.getElementById('editTeamAList');
             const listB = document.getElementById('editTeamBList');
             
-            listA.innerHTML = tempTeamA.map(p => {
-                const placeholderUrl = `https://placehold.co/32x32/E0E7FF/3730a3?text=${getPlayerInitials(p.name)}`;
-                const photoUrl = p.photoUrl || placeholderUrl;
-                return `
+            listA.innerHTML = tempTeamA.map(p => `
                 <div class="flex items-center justify-between bg-white p-2 rounded-md shadow-sm">
-                     <div class="flex items-center gap-3">
-                        <img src="${photoUrl}" onerror="this.src='${placeholderUrl}'" class="w-8 h-8 rounded-full object-cover">
-                        <span>${p.name}</span>
-                    </div>
+                    <span>${p.name}</span>
                     <button onclick="switchPlayerInModal(${p.id}, 'A')" class="text-blue-500 hover:text-blue-700 font-bold text-2xl">→</button>
                 </div>
-            `}).join('');
+            `).join('');
 
-            listB.innerHTML = tempTeamB.map(p => {
-                 const placeholderUrl = `https://placehold.co/32x32/FFE4E6/9f1239?text=${getPlayerInitials(p.name)}`;
-                const photoUrl = p.photoUrl || placeholderUrl;
-                return `
+            listB.innerHTML = tempTeamB.map(p => `
                  <div class="flex items-center justify-between bg-white p-2 rounded-md shadow-sm">
                     <button onclick="switchPlayerInModal(${p.id}, 'B')" class="text-red-500 hover:text-red-700 font-bold text-2xl">←</button>
-                    <div class="flex items-center gap-3">
-                        <img src="${photoUrl}" onerror="this.src='${placeholderUrl}'" class="w-8 h-8 rounded-full object-cover">
-                        <span>${p.name}</span>
-                    </div>
+                    <span>${p.name}</span>
                 </div>
-            `}).join('');
+            `).join('');
         };
         
         const switchPlayerInModal = (playerId, fromTeam) => {
@@ -1369,4 +1300,5 @@
     </script>
 </body>
 </html>
+
 
